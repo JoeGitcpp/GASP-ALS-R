@@ -224,7 +224,7 @@ void UGarCharacterMoverComponent::OnMoverPreSimulationTick(const FMoverTimeStep&
 		{
 			auto JumpMove = MakeShared<FJumpImpulseEffect>();
 			JumpMove->UpwardsSpeed = CommonSettings->JumpUpwardsSpeed;
- 			QueueInstantMovementEffect(JumpMove);
+ 			QueueInstantMovementEffect(FQueueInstantMovementEffectParams(JumpMove));
 		}
 	}
 }

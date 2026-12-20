@@ -70,7 +70,7 @@ void UGarCharacterMoverComponent::QueueStanceUpdate(const FMoverTimeStep& TimeSt
 	auto Effect = MakeShared<FGarMoverCapsuleResizeEffect>();
 	Effect->StanceState = Next;
 	Effect->PreviousHalfHeight = Current.CapsuleHalfHeight;
-	QueueInstantMovementEffect(Effect);
+	QueueInstantMovementEffect(FQueueInstantMovementEffectParams(Effect));
 }
 
 FGarMoverStanceState UGarCharacterMoverComponent::AdvanceStance(const FGarMoverStanceState& Current,

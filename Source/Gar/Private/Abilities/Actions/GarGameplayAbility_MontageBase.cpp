@@ -160,7 +160,7 @@ bool UGarGameplayAbility_MontageBase::PlayMontage(const FGameplayAbilityActivati
 							? (RemainingUnscaledMontageSeconds / FMath::Abs(PlayRate)) * 1000.f
 							: CurrentMotangeDuration * 1000.f;
 
-					Character->GetMover()->QueueLayeredMove(LayeredMove_AnimRootMotion);
+					Character->GetMover()->QueueLayeredMove(FQueueLayeredMoveParams(LayeredMove_AnimRootMotion));
 				}
 			}
 
