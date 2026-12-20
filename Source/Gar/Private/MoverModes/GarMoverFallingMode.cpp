@@ -149,7 +149,8 @@ void UGarMoverFallingMode::SimulationTick_Implementation(const FSimulationTickPa
 {
 	UMoverComponent* MoverComponent = GetMoverComponent();
 	const FMoverTickStartData& StartState = Params.StartState;
-	USceneComponent* UpdatedComponent = Params.MovingComps.UpdatedComponent.Get();
+	const FMovingComponentSet MovingComps = UMovementUtils::GetMovingComponentSet(Params.SimContext);
+	USceneComponent* UpdatedComponent = MovingComps.UpdatedComponent.Get();
 	FProposedMove ProposedMove = Params.ProposedMove;
 
 	if (!UpdatedComponent)
@@ -192,7 +193,7 @@ void UGarMoverFallingMode::SimulationTick_Implementation(const FSimulationTickPa
 	{
 		// If we are very close to a walkable floor, make sure we're maintaining the correct distance from it
 		FFloorCheckResult FloorUnderActor;
-		UFloorQueryUtils::FindFloor(Params.MovingComps, FloorCheckSettings, UpdatedComponent->GetComponentLocation(), OUT FloorUnderActor);
+		UFloorQueryUtils::FindFloor(MovingComps, FloorCheckSettings, UpdatedComponent->GetComponentLocation(), OUT FloorUnderActor);
 
 		if (FloorUnderActor.IsWalkableFloor())
 		{
@@ -213,7 +214,7 @@ void UGarMoverFallingMode::SimulationTick_Implementation(const FSimulationTickPa
 		TargetOrientQuat = FRotationMatrix::MakeFromZX(UpDirection, TargetOrientQuat.GetForwardVector()).ToQuat();
 	}
 
-	UMovementUtils::TrySafeMoveUpdatedComponent(Params.MovingComps, MoveDelta, TargetOrientQuat, true, Hit, ETeleportType::None, MoveRecord);
+	UMovementUtils::TrySafeMoveUpdatedComponent(MovingComps, MoveDelta, TargetOrientQuat, true, Hit, ETeleportType::None, MoveRecord);
 
 	FFloorCheckResult LandingFloor;
 
@@ -226,7 +227,7 @@ void UGarMoverFallingMode::SimulationTick_Implementation(const FSimulationTickPa
 		PctTimeApplied += Hit.Time * (1.f - PctTimeApplied);
 
 		// Check for hitting a landing surface
-		if (UAirMovementUtils::IsValidLandingSpot(Params.MovingComps, UpdatedComponent->GetComponentLocation(),
+		if (UAirMovementUtils::IsValidLandingSpot(MovingComps, UpdatedComponent->GetComponentLocation(),
 			Hit, FloorCheckSettings, OUT LandingFloor))
 		{
 			UGroundMovementUtils::TryMoveToKeepMinHeightAboveFloor(MoverComponent, LandingFloor, Settings->MaxWalkSlopeCosine, MoveRecord); // make sure we maintain a small gap over walking surfaces
@@ -241,7 +242,7 @@ void UGarMoverFallingMode::SimulationTick_Implementation(const FSimulationTickPa
 		MoverComponent->HandleImpact(ImpactParams);
 
 		// We didn't land on a walkable surface, so let's try to slide along it
-		UAirMovementUtils::TryMoveToFallAlongSurface(Params.MovingComps, MoveDelta,
+		UAirMovementUtils::TryMoveToFallAlongSurface(MovingComps, MoveDelta,
 			(1.f - Hit.Time), TargetOrientQuat, Hit.Normal, Hit, true,
 			FloorCheckSettings, LandingFloor, MoveRecord);
 

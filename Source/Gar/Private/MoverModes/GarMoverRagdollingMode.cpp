@@ -18,7 +18,8 @@ UGarMoverRagdollingMode::UGarMoverRagdollingMode(const FObjectInitializer& Objec
 
 void UGarMoverRagdollingMode::SimulationTick_Implementation(const FSimulationTickParams& Params, FMoverTickEndData& OutputState)
 {
-	USceneComponent* UpdatedComponent = Params.MovingComps.UpdatedComponent.Get();
+	const FMovingComponentSet MovingComps = UMovementUtils::GetMovingComponentSet(Params.SimContext);
+	USceneComponent* UpdatedComponent = MovingComps.UpdatedComponent.Get();
 	const FMoverDefaultSyncState* Start = Params.StartState.SyncState.SyncStateCollection.FindDataByType<FMoverDefaultSyncState>();
 	const FGarCharacterMoverInputs* Inputs = Params.StartState.InputCmd.InputCollection.FindDataByType<FGarCharacterMoverInputs>();
 	if (!UpdatedComponent || !Start)
@@ -67,7 +68,7 @@ void UGarMoverRagdollingMode::SimulationTick_Implementation(const FSimulationTic
 	FHitResult MoveHit;
 	// The physics bodies provide collision response. Sweeping the capsule here would stop it
 	// following the body and feed a competing movement response back into the skeletal mesh.
-	UMovementUtils::TrySafeMoveAndSlideUpdatedComponentNoMovementRecord(Params.MovingComps,
+	UMovementUtils::TrySafeMoveAndSlideUpdatedComponentNoMovementRecord(MovingComps,
 		MoveDelta, TargetOrientation, false, MoveHit, ETeleportType::None, true);
 
 	const FVector Velocity = (UpdatedComponent->GetComponentLocation() - Start->GetLocation_WorldSpace()) / DeltaSeconds;
